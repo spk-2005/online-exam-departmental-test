@@ -12,7 +12,7 @@ export default async function handler(req, res) {
   try {
     await connectMongo();
 
-    const { username, group, test } = req.query;
+    const { username, group, test, attemptId } = req.query;
 
     // Input validation
     if (!username || !group || !test) {
@@ -26,6 +26,7 @@ export default async function handler(req, res) {
     const sanitizedUsername = username.toString().trim();
     const sanitizedGroup = group.toString().trim();
     const sanitizedTest = test.toString().trim();
+    const sanitizedAttemptId = attemptId ? attemptId.toString().trim() : '';
 
     if (!sanitizedUsername || !sanitizedGroup || !sanitizedTest) {
       return res.status(400).json({ 
@@ -33,12 +34,31 @@ export default async function handler(req, res) {
       });
     }
 
-    // Find all responses for the given user, group, and test
-    const responses = await Response.find({ 
-      username: sanitizedUsername, 
-      group: sanitizedGroup, 
-      test: sanitizedTest 
-    }).sort({ createdAt: 1 }); // Sort by creation time for consistent order
+    const queryFilter = {
+      username: sanitizedUsername,
+      group: sanitizedGroup,
+      test: sanitizedTest,
+    };
+
+    if (sanitizedAttemptId === 'legacy') {
+      queryFilter.$or = [{ attemptId: null }, { attemptId: { $exists: false } }];
+    } else if (sanitizedAttemptId) {
+      queryFilter.attemptId = sanitizedAttemptId;
+    } else {
+      // Fallback: if no attemptId passed, pick the most recent attemptId for this test
+      const latestDoc = await Response.findOne(queryFilter)
+        .sort({ submittedAt: -1, createdAt: -1 })
+        .select('attemptId')
+        .lean();
+      if (latestDoc?.attemptId) {
+        queryFilter.attemptId = latestDoc.attemptId;
+      } else if (latestDoc) {
+        queryFilter.$or = [{ attemptId: null }, { attemptId: { $exists: false } }];
+      }
+    }
+
+    // Find all responses for the given user, group, test, and attempt
+    const responses = await Response.find(queryFilter).sort({ createdAt: 1 }); // Sort by creation time for consistent order
 
     if (!responses || responses.length === 0) {
       return res.status(200).json({ 

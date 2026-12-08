@@ -964,7 +964,9 @@ export default function Quiz() {
                     router.push(
                       `/view-response?group=${encodeURIComponent(
                         decodeURIComponent(group)
-                      )}&test=${encodeURIComponent(decodeURIComponent(test))}`
+                      )}&test=${encodeURIComponent(
+                        decodeURIComponent(test)
+                      )}&attemptId=${encodeURIComponent(attemptId)}`
                     )
                   }
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-sm font-semibold transition-colors"

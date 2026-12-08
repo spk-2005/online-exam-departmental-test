@@ -4,7 +4,7 @@ import { ArrowLeft, ChevronLeft, ChevronRight, ShieldAlert } from "lucide-react"
 
 export default function ViewResponse() {
   const router = useRouter();
-  const { group, test } = router.query;
+  const { group, test, attemptId } = router.query;
 
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -114,8 +114,11 @@ export default function ViewResponse() {
       try {
         setFetchingResponses(true);
         setError("");
+        const attemptParam = attemptId
+          ? `&attemptId=${encodeURIComponent(attemptId)}`
+          : "";
         const res = await fetch(
-          `/api/Response/get?username=${encodeURIComponent(username)}&group=${encodeURIComponent(group)}&test=${encodeURIComponent(test)}`
+          `/api/Response/get?username=${encodeURIComponent(username)}&group=${encodeURIComponent(group)}&test=${encodeURIComponent(test)}${attemptParam}`
         );
         const data = await res.json();
 
@@ -134,7 +137,7 @@ export default function ViewResponse() {
     };
 
     fetchResponses();
-  }, [router.isReady, username, group, test]);
+  }, [router.isReady, username, group, test, attemptId]);
 
   const summary = useMemo(() => {
     const total = responses.length;

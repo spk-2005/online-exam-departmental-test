@@ -28,7 +28,11 @@ export default async function handler(req, res) {
       { $sort: { submittedAt: -1, createdAt: 1 } },
       {
         $group: {
-          _id: { group: '$group', test: '$test' },
+          _id: {
+            group: '$group',
+            test: '$test',
+            attemptId: { $ifNull: ['$attemptId', 'legacy'] },
+          },
           totalQuestions: { $sum: 1 },
           marksScored: {
             $sum: { $cond: [{ $eq: ['$isCorrect', true] }, 1, 0] },
@@ -64,6 +68,7 @@ export default async function handler(req, res) {
       return {
         group: item._id.group,
         test: item._id.test,
+        attemptId: item._id.attemptId,
         marksScored: scored,
         totalQuestions: total,
         attemptedCount: item.attemptedCount || 0,

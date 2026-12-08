@@ -2,6 +2,11 @@
 import mongoose from 'mongoose';
 
 const ResponseSchema = new mongoose.Schema({
+  attemptId: {
+    type: String,
+    required: false,
+    index: true
+  },
   username: {
     type: String,
     required: true,
@@ -81,12 +86,17 @@ const ResponseSchema = new mongoose.Schema({
   collection: 'responses'
 });
 
-// Compound index for efficient querying
-ResponseSchema.index({ username: 1, group: 1, test: 1, questionId: 1 }, { unique: true });
+// Compound index for efficient querying per attempt
+ResponseSchema.index({ username: 1, group: 1, test: 1, attemptId: 1, questionId: 1 }, { unique: true });
 
 // Additional indexes for analytics
 ResponseSchema.index({ group: 1, test: 1, submittedAt: -1 });
 ResponseSchema.index({ username: 1, submittedAt: -1 });
 ResponseSchema.index({ status: 1, isCorrect: 1 });
+
+// Refresh cached Mongoose model in dev HMR if schema was updated with attemptId
+if (mongoose.models?.Response && !mongoose.models.Response.schema.path('attemptId')) {
+  delete mongoose.models.Response;
+}
 
 export default mongoose.models?.Response || mongoose.model("Response", ResponseSchema);
