@@ -1,4 +1,5 @@
 import React from 'react';
+import Link from 'next/link';
 
 export default function Footer() {
   return (
@@ -19,29 +20,29 @@ export default function Footer() {
             <h3 className="text-xl font-semibold text-white mb-4">Legal & Policies</h3>
             <ul className="space-y-3">
               <li>
-                <a href="/components/termsandconditions" className="text-gray-400 hover:text-white transition duration-300 text-sm">
+                <Link href="/components/termsandconditions" className="text-gray-400 hover:text-white transition duration-300 text-sm">
                   Terms and Conditions of Use
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="/components/privacypolicy" className="text-gray-400 hover:text-white transition duration-300 text-sm">
+                <Link href="/components/privacypolicy" className="text-gray-400 hover:text-white transition duration-300 text-sm">
                   Privacy Policy
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="/components/refundpolicy" className="text-gray-400 hover:text-white transition duration-300 text-sm">
+                <Link href="/components/refundpolicy" className="text-gray-400 hover:text-white transition duration-300 text-sm">
                   Refund and Cancellation Policy
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="/components/returnpolicy" className="text-gray-400 hover:text-white transition duration-300 text-sm">
+                <Link href="/components/returnpolicy" className="text-gray-400 hover:text-white transition duration-300 text-sm">
                   Return and Exchange Policy
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="/components/shippingconditions" className="text-gray-400 hover:text-white transition duration-300 text-sm">
+                <Link href="/components/shippingconditions" className="text-gray-400 hover:text-white transition duration-300 text-sm">
                   Shipping Policy
-                </a>
+                </Link>
               </li>
             </ul>
           </div>

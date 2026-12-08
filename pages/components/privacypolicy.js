@@ -7,7 +7,7 @@ export default function Privacypolicy() {
         <div class="privacy-policy-component">
   <h2>Privacy Policy</h2>
 
-  <p>This Privacy Policy outlines how **Mr Developer** and its affiliates (collectively "Mr Developer," "we," "our," "us") collect, use, share, protect, and process your information and personal data through our website, <a href="https://departmental-tests.netlify.app/">https://departmental-tests.netlify.app/</a> (the "Platform").</p>
+  <p>This Privacy Policy outlines how **Mr Developer** and its affiliates (collectively &quot;Mr Developer,&quot; &quot;we,&quot; &quot;our,&quot; &quot;us&quot;) collect, use, share, protect, and process your information and personal data through our website, <a href="https://departmental-tests.netlify.app/">https://departmental-tests.netlify.app/</a> (the &quot;Platform&quot;).</p>
 
   <p>We do not offer products or services through this Platform outside of India. Your personal data will primarily be stored and processed in India. By using the Platform, you agree to this Privacy Policy, our Terms of Use, and applicable service terms, and you agree to be governed by the laws of India regarding data protection and privacy. If you do not agree, please do not use our Platform.</p>
 

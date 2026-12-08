@@ -1,7 +1,22 @@
 import React, { useEffect, useState, useRef } from "react";
-import { Clock, User, CheckCircle, AlertCircle, Circle, ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  Clock,
+  User,
+  CheckCircle,
+  AlertCircle,
+  Circle,
+  ChevronLeft,
+  ChevronRight,
+  Trophy,
+  XCircle,
+  Download,
+  ArrowRight,
+  Eye,
+  Target,
+  CheckSquare,
+  MinusCircle,
+} from "lucide-react";
 import { useRouter } from "next/router";
-import ResponseSheet from "./Responsesheet";
 
 export default function Quiz() {
   const router = useRouter();
@@ -41,8 +56,8 @@ export default function Quiz() {
         e.preventDefault();
         e.stopPropagation();
         redirected = true;
-        alert("Page refresh is disabled on results page. Redirecting to home...");
-        window.location.replace("/");
+        alert("Page refresh is disabled on results page. Redirecting to Available Tests...");
+        window.location.replace("/dashboard");
         return false;
       }
       
@@ -51,39 +66,19 @@ export default function Quiz() {
         e.preventDefault();
         e.stopPropagation();
         redirected = true;
-        alert("Page refresh is disabled on results page. Redirecting to home...");
-        window.location.replace("/");
+        alert("Page refresh is disabled on results page. Redirecting to Available Tests...");
+        window.location.replace("/dashboard");
         return false;
       }
     };
 
-    // Prevent refresh via beforeunload
-    const preventRefresh = (e) => {
-      if (redirected) return;
-      
-      e.preventDefault();
-      e.returnValue = "";
-      
-      // Redirect to home after preventing refresh
-      setTimeout(() => {
-        if (!redirected) {
-          redirected = true;
-          window.location.replace("/");
-        }
-      }, 100);
-      
-      return "";
-    };
-
-    // Add event listeners for refresh prevention only
+    // Add event listeners for refresh shortcut prevention only (avoid beforeunload so navigation never shows "Leave site?" popup)
     document.addEventListener("keydown", preventRefreshShortcuts, { capture: true });
-    window.addEventListener("beforeunload", preventRefresh, { capture: true });
 
     // Cleanup function
     return () => {
       redirected = true;
       document.removeEventListener("keydown", preventRefreshShortcuts, { capture: true });
-      window.removeEventListener("beforeunload", preventRefresh, { capture: true });
     };
   }, [showSummary]);
 
@@ -140,9 +135,9 @@ export default function Quiz() {
       localStorage.removeItem('quizGroup');
       localStorage.removeItem('quizTest');
     }
-    
-    // Force redirect to home
-    window.location.replace("/");
+
+    // Navigate smoothly to dashboard where available tests are listed
+    router.push("/dashboard");
   };
 
   const [group, setGroup] = useState("");
@@ -195,14 +190,6 @@ export default function Quiz() {
   const [questionPaperOpen, setQuestionPaperOpen] = useState(false);
   const [instructionOpen, setInstructionOpen] = useState(false);
   const [currentAttemptResponses, setCurrentAttemptResponses] = useState([]);
-
-  const responseSheetRef = useRef(null);
-  
-  const scrollToResponseSheet = () => {
-    if (responseSheetRef.current) {
-      responseSheetRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  };
 
   useEffect(() => {
     setIsClient(true);
@@ -810,101 +797,183 @@ export default function Quiz() {
       }
     };
 
+    const stats = getQuestionStats();
+    const attemptedTotal = stats.answered + stats.answeredMarked;
+    const unattemptedTotal = questions.length - attemptedTotal;
+    const percentageValue = questions.length > 0 ? (score / questions.length) * 100 : 0;
+    const percentageStr = percentageValue.toFixed(1);
+    const isPass = percentageValue >= 40;
+
     return (
-      <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4 sm:p-6 md:p-8">
-        <div className="max-w-xs sm:max-w-md md:max-w-xl lg:max-w-4xl w-full mx-auto">
-          <div id="result-summary" className="bg-white rounded-xl shadow-2xl p-6 sm:p-10 md:p-12 border border-gray-200">
-            {/* Results Header with No-Refresh Warning */}
-            <div className="text-center mb-6">
-              
-              <h2 className="text-2xl sm:text-4xl font-extrabold text-gray-800 tracking-tight">
-                📊 Quiz Results
-              </h2>
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 py-6 sm:py-10 px-4 sm:px-6">
+        <div className="max-w-4xl w-full mx-auto space-y-6">
+          <div
+            id="result-summary"
+            className="bg-white rounded-2xl shadow-xl border border-gray-200/80 overflow-hidden"
+          >
+            {/* Light & Clean Hero Banner */}
+            <div
+              className={`px-6 sm:px-10 py-8 border-b relative overflow-hidden ${
+                isPass
+                  ? "bg-gradient-to-r from-emerald-50 via-teal-50 to-green-50 border-emerald-200/70"
+                  : "bg-gradient-to-r from-sky-50 via-blue-50 to-indigo-50 border-blue-200/70"
+              }`}
+            >
+              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 relative z-10">
+                <div>
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white text-blue-700 border border-blue-200/80 shadow-xs text-xs font-semibold uppercase tracking-wider mb-3">
+                    <span>Quiz Completed</span>
+                    <span>•</span>
+                    <span>{decodeURIComponent(group)}</span>
+                  </div>
+                  <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">
+                    {decodeURIComponent(test)}
+                  </h2>
+                  <div className="mt-3 flex flex-wrap items-center gap-4 text-sm text-gray-600">
+                    <span className="inline-flex items-center gap-1.5">
+                      <User className="w-4 h-4 text-blue-600" />
+                      <span className="font-medium text-gray-800">{Realname}</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <Clock className="w-4 h-4 text-blue-600" />
+                      <span className="font-medium text-gray-800">
+                        {formatElapsedTimeForDisplay(timeElapsedSeconds)}
+                      </span>
+                    </span>
+                  </div>
+                </div>
+
+                {/* Pass / Fail Status Pill */}
+                <div
+                  className={`flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-sm border bg-white self-start md:self-center ${
+                    isPass
+                      ? "text-emerald-700 border-emerald-200"
+                      : "text-rose-600 border-rose-200"
+                  }`}
+                >
+                  {isPass ? (
+                    <Trophy className="w-9 h-9 text-amber-500 flex-shrink-0" />
+                  ) : (
+                    <XCircle className="w-9 h-9 text-rose-500 flex-shrink-0" />
+                  )}
+                  <div>
+                    <div className="text-xs uppercase tracking-wider font-semibold text-gray-500">
+                      Result Status
+                    </div>
+                    <div className="text-2xl font-black tracking-wide">
+                      {isPass ? "PASS" : "FAIL"}
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
 
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-8 mb-8 sm:mb-12">
-              {/* Results display cards */}
-              <div className="flex flex-col items-center justify-center p-4 sm:p-7 bg-blue-50 rounded-xl shadow-md transform hover:scale-105 transition-transform duration-200 ease-in-out border border-blue-100">
-                <div className="text-3xl sm:text-4xl font-extrabold text-blue-700 mb-1 sm:mb-2 leading-none">{score}</div>
-                <div className="text-sm sm:text-base text-gray-700 font-medium text-center">Correct Answers</div>
-              </div>
-
-              <div className="flex flex-col items-center justify-center p-4 sm:p-7 bg-green-50 rounded-xl shadow-md transform hover:scale-105 transition-transform duration-200 ease-in-out border border-green-100">
-                <div className="text-3xl sm:text-4xl font-extrabold text-green-700 mb-1 sm:mb-2 leading-none">
-                  {((score / questions.length) * 100).toFixed(1)}%
-                </div>
-                <div className="text-sm sm:text-base text-gray-700 font-medium text-center">Percentage</div>
-              </div>
-
-              <div className="flex flex-col items-center justify-center p-4 sm:p-7 bg-purple-50 rounded-xl shadow-md transform hover:scale-105 transition-transform duration-200 ease-in-out border border-purple-100">
-                <div className="text-3xl sm:text-4xl font-extrabold text-purple-700 mb-1 sm:mb-2 leading-none">
-                  {getQuestionStats().answered + getQuestionStats().answeredMarked}
-                </div>
-                <div className="text-sm sm:text-base text-gray-700 font-medium text-center">Attempted</div>
-              </div>
-
-              <div className="flex flex-col items-center justify-center p-4 sm:p-7 bg-orange-50 rounded-xl shadow-md transform hover:scale-105 transition-transform duration-200 ease-in-out border border-orange-100">
-                <div className="text-3xl sm:text-4xl font-extrabold text-orange-700 mb-1 sm:mb-2 leading-none">
-                  {questions.length - (getQuestionStats().answered + getQuestionStats().answeredMarked)}
-                </div>
-                <div className="text-sm sm:text-base text-gray-700 font-medium text-center">Not Attempted</div>
-              </div>
-            </div>
-
-            <div className="text-center mb-8 sm:mb-10">
-              <div className={`text-4xl sm:text-5xl font-extrabold mb-3 sm:mb-5 tracking-tight ${
-                ((score / questions.length) * 100) >= 40 ? 'text-green-600' : 'text-red-600'
-              }`}>
-                {((score / questions.length) * 100) >= 40 ? '✅ PASS' : '❌ FAIL'}
-              </div>
-              <div className="text-base sm:text-lg text-gray-700 mb-2 font-semibold">
-                Time Taken: {formatElapsedTimeForDisplay(timeElapsedSeconds)}
-              </div>
-              <div className="text-sm sm:text-base text-gray-600">
-                Candidate: <span className="font-medium">{Realname}</span> | Test: <span className="font-medium">{decodeURIComponent(group)}</span> - <span className="font-medium">{decodeURIComponent(test)}</span>
-              </div>
-              
-              {/* Show auto-submit notification if applicable */}
+            <div className="p-6 sm:p-8 md:p-10">
+              {/* Auto-submit alert */}
               {timer <= 0 && (
-                <div className="mt-4 p-3 bg-yellow-100 border border-yellow-400 rounded-lg">
-                  <p className="text-yellow-800 text-sm font-medium">
-                    ⏰ This quiz was automatically submitted due to time expiry.
-                  </p>
+                <div className="mb-6 p-3.5 bg-amber-50 border border-amber-300 rounded-xl flex items-center gap-2.5 text-amber-800 text-sm font-medium">
+                  <span>⏰</span>
+                  <span>This quiz was automatically submitted due to time expiry.</span>
                 </div>
               )}
-            </div>
 
-            {/* View Response Sheet Button */}
-            <div className="text-center mt-6 sm:mt-8">
-              <button
-                onClick={scrollToResponseSheet}
-                className="inline-flex items-center text-blue-600 hover:text-blue-800 transition-colors duration-200 text-base sm:text-lg font-semibold border-b-2 border-blue-600 hover:border-blue-800 pb-1"
-              >
-                View Detailed Response Sheet 👇
-              </button>
-            </div>
+              {/* Interactive Stat Cards */}
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mb-8">
+                <div className="group p-5 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl border border-blue-200/70 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-200">
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-blue-700">
+                      Correct
+                    </span>
+                    <CheckCircle className="w-5 h-5 text-blue-600 group-hover:scale-110 transition-transform" />
+                  </div>
+                  <div className="text-3xl font-extrabold text-blue-800">{score}</div>
+                  <div className="text-xs text-blue-600/80 mt-1">
+                    Out of {questions.length}
+                  </div>
+                </div>
 
-            <div className="flex flex-col sm:flex-row justify-center mt-6 sm:mt-8 space-y-4 sm:space-y-0 sm:space-x-5">
-              <button
-                onClick={handleDownloadPdf}
-                className="bg-green-600 text-white px-6 sm:px-8 py-3 sm:py-4 rounded-lg hover:bg-green-700 transition-colors duration-200 ease-in-out text-base sm:text-lg font-semibold shadow-md hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-opacity-50"
-              >
-                📥 Download Results PDF
-              </button>
-              <button
-                onClick={redirectToHome}
-                className="bg-blue-600 text-white px-6 sm:px-8 py-3 sm:py-4 rounded-lg hover:bg-blue-700 transition-colors duration-200 ease-in-out text-base sm:text-lg font-semibold shadow-md hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50"
-              >
-                🏠 Back to Home
-              </button>
-            </div>
+                <div className="group p-5 bg-gradient-to-br from-emerald-50 to-teal-50 rounded-2xl border border-emerald-200/70 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-200">
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
+                      Percentage
+                    </span>
+                    <Target className="w-5 h-5 text-emerald-600 group-hover:scale-110 transition-transform" />
+                  </div>
+                  <div className="text-3xl font-extrabold text-emerald-800">
+                    {percentageStr}%
+                  </div>
+                  <div className="text-xs text-emerald-600/80 mt-1">
+                    {isPass ? "Qualified" : "Needs 40% to pass"}
+                  </div>
+                </div>
 
-            {/* Response Sheet */}
-            <div ref={responseSheetRef}>
-              <ResponseSheet
-                questions={questions}
-                selectedOptions={selectedOption}
-              />
+                <div className="group p-5 bg-gradient-to-br from-purple-50 to-fuchsia-50 rounded-2xl border border-purple-200/70 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-200">
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-purple-700">
+                      Attempted
+                    </span>
+                    <CheckSquare className="w-5 h-5 text-purple-600 group-hover:scale-110 transition-transform" />
+                  </div>
+                  <div className="text-3xl font-extrabold text-purple-800">
+                    {attemptedTotal}
+                  </div>
+                  <div className="text-xs text-purple-600/80 mt-1">
+                    Questions answered
+                  </div>
+                </div>
+
+                <div className="group p-5 bg-gradient-to-br from-amber-50 to-orange-50 rounded-2xl border border-amber-200/70 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-200">
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-amber-700">
+                      Skipped
+                    </span>
+                    <MinusCircle className="w-5 h-5 text-amber-600 group-hover:scale-110 transition-transform" />
+                  </div>
+                  <div className="text-3xl font-extrabold text-amber-800">
+                    {unattemptedTotal}
+                  </div>
+                  <div className="text-xs text-amber-600/80 mt-1">
+                    Not attempted
+                  </div>
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-4 mb-6">
+                <button
+                  onClick={handleDownloadPdf}
+                  className="inline-flex items-center justify-center gap-2.5 bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white px-7 py-3.5 rounded-xl font-semibold text-base shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200"
+                >
+                  <Download className="w-5 h-5" />
+                  <span>Download Results PDF</span>
+                </button>
+
+                <button
+                  onClick={redirectToHome}
+                  className="inline-flex items-center justify-center gap-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white px-7 py-3.5 rounded-xl font-semibold text-base shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200"
+                >
+                  <span>Click Here to Write Another Test</span>
+                  <ArrowRight className="w-5 h-5" />
+                </button>
+              </div>
+
+              {/* Redirect to Dedicated Response Sheet Page */}
+              <div className="text-center">
+                <button
+                  onClick={() =>
+                    router.push(
+                      `/view-response?group=${encodeURIComponent(
+                        decodeURIComponent(group)
+                      )}&test=${encodeURIComponent(decodeURIComponent(test))}`
+                    )
+                  }
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-sm font-semibold transition-colors"
+                >
+                  <Eye className="w-4 h-4" />
+                  <span>View Detailed Response Sheet</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
             </div>
           </div>
         </div>

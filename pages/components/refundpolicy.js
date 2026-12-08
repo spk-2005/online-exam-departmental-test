@@ -31,7 +31,7 @@ export default function Refundpolicy() {
 
   <h3>Manufacturer Warranties</h3>
   <ul>
-    <li>For complaints regarding products that come with a manufacturer's warranty, please address the issue directly with the manufacturer.</li>
+    <li>For complaints regarding products that come with a manufacturer&apos;s warranty, please address the issue directly with the manufacturer.</li>
   </ul>
 
   <h3>Refund Processing</h3>

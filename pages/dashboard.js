@@ -1,6 +1,7 @@
 // pages/dashboard.js - Enhanced responsive version
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
+import { ClipboardList } from "lucide-react";
 import AvailableTests from "./components/AvailableTests";
 import PaymentRedirect from "./paymentredirect";
 
@@ -99,16 +100,26 @@ export default function Dashboard() {
             <h1 style={styles.title}>Dashboard</h1>
             <p style={styles.welcomeText}>Welcome back, {name}!</p>
           </div>
-          <button
-            onClick={handleLogout}
-            disabled={isLoggingOut}
-            style={{
-              ...styles.logoutButton,
-              ...(isLoggingOut ? styles.logoutButtonDisabled : {})
-            }}
-          >
-            {isLoggingOut ? "Logging out..." : "Logout"}
-          </button>
+          <div style={styles.headerActions}>
+            <button
+              onClick={() => router.push("/my-responses")}
+              style={styles.myResponsesButton}
+              className="dashboard-my-responses-btn"
+            >
+              <ClipboardList size={18} />
+              <span>My Responses</span>
+            </button>
+            <button
+              onClick={handleLogout}
+              disabled={isLoggingOut}
+              style={{
+                ...styles.logoutButton,
+                ...(isLoggingOut ? styles.logoutButtonDisabled : {})
+              }}
+            >
+              {isLoggingOut ? "Logging out..." : "Logout"}
+            </button>
+          </div>
         </div>
       </header>
 
@@ -195,6 +206,29 @@ const styles = {
     fontWeight: '400',
   },
   
+  headerActions: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '12px',
+    flexWrap: 'wrap',
+  },
+
+  myResponsesButton: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '8px',
+    padding: '12px 22px',
+    background: 'linear-gradient(135deg, #2563eb 0%, #4f46e5 100%)',
+    color: '#ffffff',
+    border: 'none',
+    borderRadius: '8px',
+    cursor: 'pointer',
+    fontSize: '15px',
+    fontWeight: '600',
+    boxShadow: '0 4px 12px rgba(37, 99, 235, 0.25)',
+    transition: 'transform 0.15s ease, box-shadow 0.15s ease',
+  },
+
   logoutButton: {
     padding: '12px 24px',
     backgroundColor: '#dc3545',
